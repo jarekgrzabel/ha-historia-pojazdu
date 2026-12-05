@@ -1,4 +1,4 @@
-"""Date and status sensors."""
+"""Vehicle data and status sensors."""
 from __future__ import annotations
 from datetime import date, datetime
 
@@ -7,7 +7,7 @@ from homeassistant.helpers.entity import DeviceInfo, EntityCategory
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.const import CONF_NAME
 
-from .const import DOMAIN
+from .const import CONF_REGISTRATION, DOMAIN
 
 DESCRIPTIONS = (
     SensorEntityDescription(key='insurance', translation_key='insurance', device_class=SensorDeviceClass.DATE),
@@ -19,7 +19,27 @@ DESCRIPTIONS = (
 
 async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities(VehicleSensor(coordinator, entry, description) for description in DESCRIPTIONS)
+    entities = [VehicleSensor(coordinator, entry, description) for description in DESCRIPTIONS]
+    entities.append(RegistrationSensor(entry))
+    async_add_entities(entities)
+
+
+class RegistrationSensor(SensorEntity):
+    """Expose the configured plate independently of report availability."""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_translation_key = 'registration'
+
+    def __init__(self, entry):
+        self._attr_unique_id = f'{entry.entry_id}_registration'
+        self._attr_native_value = entry.data[CONF_REGISTRATION]
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, entry.entry_id)},
+            name=entry.data[CONF_NAME],
+            manufacturer='Historia Pojazdu',
+        )
+
 
 class VehicleSensor(CoordinatorEntity, SensorEntity):
     _attr_has_entity_name = True

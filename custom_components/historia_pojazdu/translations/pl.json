@@ -36,6 +36,9 @@
   },
   "entity": {
     "sensor": {
+      "registration": {
+        "name": "Numer rejestracyjny"
+      },
       "insurance": {
         "name": "Ważność OC"
       },

@@ -36,6 +36,9 @@
   },
   "entity": {
     "sensor": {
+      "registration": {
+        "name": "Registration number"
+      },
       "insurance": {
         "name": "Insurance expiry"
       },
